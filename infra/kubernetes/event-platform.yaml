@@ -1,0 +1,58 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: event-collector-config
+data:
+  config.yaml: |
+    receivers:
+      otlp:
+        protocols:
+          grpc: { endpoint: 0.0.0.0:4317 }
+          http: { endpoint: 0.0.0.0:4318 }
+    processors:
+      memory_limiter: { check_interval: 1s, limit_mib: 256, spike_limit_mib: 64 }
+      batch: { send_batch_size: 1024, send_batch_max_size: 2048, timeout: 5s }
+    exporters:
+      otlphttp/backend:
+        endpoint: ${env:OTEL_BACKEND_OTLP_ENDPOINT}
+        headers: { authorization: ${env:OTEL_BACKEND_AUTHORIZATION} }
+        sending_queue: { enabled: true, queue_size: 10000, num_consumers: 4 }
+        retry_on_failure: { enabled: true, initial_interval: 5s, max_interval: 30s, max_elapsed_time: 5m }
+    service:
+      pipelines:
+        traces: { receivers: [otlp], processors: [memory_limiter, batch], exporters: [otlphttp/backend] }
+        metrics: { receivers: [otlp], processors: [memory_limiter, batch], exporters: [otlphttp/backend] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: event-management
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: event-management } }
+  template:
+    metadata: { labels: { app: event-management } }
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/example/event-management:0.1.0
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: OTEL_SERVICE_NAME, value: event-management-orchestrator }
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: http://localhost:4317 }
+            - { name: EVENT_API_TOKEN, valueFrom: { secretKeyRef: { name: event-secrets, key: api-token } } }
+          readinessProbe: { httpGet: { path: /health, port: 8000 } }
+          livenessProbe: { httpGet: { path: /health, port: 8000 } }
+        - name: collector
+          image: otel/opentelemetry-collector-contrib:latest
+          args: ["--config=/conf/config.yaml"]
+          envFrom: [{ secretRef: { name: otel-backend } }]
+          volumeMounts: [{ name: collector-config, mountPath: /conf }]
+      volumes: [{ name: collector-config, configMap: { name: event-collector-config } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: event-management }
+spec:
+  selector: { app: event-management }
+  ports: [{ port: 80, targetPort: 8000 }]

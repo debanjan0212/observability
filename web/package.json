@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "scripts": {"build": "esbuild rum-source.js --bundle --format=esm --outfile=rum.js"},
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/sdk-trace-web": "^2.0.0",
+    "@opentelemetry/resources": "^2.0.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.200.0",
+    "@opentelemetry/instrumentation": "^0.200.0",
+    "@opentelemetry/instrumentation-fetch": "^0.200.0",
+    "web-vitals": "^5.0.0"
+  },
+  "devDependencies": {"esbuild": "^0.25.0"}
+}

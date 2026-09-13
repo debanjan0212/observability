@@ -1,0 +1,18 @@
+groups:
+  - name: event-platform
+    rules:
+      - alert: EventAgentErrors
+        expr: increase(event_agent_errors_total[10m]) > 5
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Event agent errors are increasing" }
+      - alert: EventWorkflowLatencyHigh
+        expr: histogram_quantile(0.95, sum by (le) (rate(event_workflow_duration_ms_bucket[10m]))) > 5000
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "Event workflow p95 latency is above 5 seconds" }
+      - alert: CollectorExportFailures
+        expr: rate(otelcol_exporter_send_failed_spans[5m]) > 0
+        for: 5m
+        labels: { severity: critical }
+        annotations: { summary: "Collector is failing to export spans" }

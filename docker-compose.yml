@@ -1,0 +1,17 @@
+services:
+  collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    environment:
+      OTEL_BACKEND_OTLP_ENDPOINT: ${OTEL_BACKEND_OTLP_ENDPOINT:-http://localhost:4318}
+      OTEL_BACKEND_AUTHORIZATION: ${OTEL_BACKEND_AUTHORIZATION:-}
+    pull_policy: always
+    volumes: ["./collector/local.yaml:/etc/otelcol-contrib/config.yaml:ro"]
+    ports: ["127.0.0.1:4317:4317", "127.0.0.1:4318:4318"]
+  app:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      OTEL_SERVICE_NAME: event-management-orchestrator
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4317
+    depends_on: [collector]
