@@ -7,6 +7,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - name: Install application dependencies
+        run: python -m pip install --upgrade pip && python -m pip install ./sdk
       - run: python -m py_compile event_app.py sdk/otel_app/bootstrap.py
       - run: python -m unittest discover -s tests -v
       - uses: hashicorp/setup-terraform@v3

@@ -17,3 +17,6 @@ dependencies = [
 
 [project.optional-dependencies]
 web = ["opentelemetry-instrumentation-fastapi>=0.60b0", "opentelemetry-instrumentation-requests>=0.60b0"]
+
+[tool.setuptools.packages.find]
+where = ["."]
