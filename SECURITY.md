@@ -17,7 +17,7 @@ Collector holds the telemetry backend credential (`OTEL_BACKEND_AUTHORIZATION`);
 |---|---|---|
 | `POST /events` needs `Authorization: Bearer <EVENT_API_TOKEN>` when the variable is set | `event_app.py` `handle_event` | none |
 | Empty bodies and bodies over 16 KB are refused before they are read | `event_app.py` `handle_event` | none |
-| Every request needs an `Idempotency-Key` of 128 characters or fewer. A repeat returns the stored result, never a second plan | `event_app.py` `handle_event`, `app/persistence.py` | `test_idempotency_storage_round_trip` |
+| Every request needs an `Idempotency-Key` of 128 characters or fewer. A repeat returns the stored result, never a second plan | `event_app.py` `handle_event`, `app/persistence.py` | `test_idempotency_storage_round_trip`, `test_ui_request_is_accepted` |
 | The date must be ISO, attendees and budget must be positive. Bad input is a 400 | `event_app.py` `handle_event` | none |
 | Unexpected errors return `internal error`; the detail goes to the trace only | `event_app.py` `handle_event` | none |
 | SQL uses bound parameters only | `event_app.py`, `app/persistence.py` `SQLiteEventStore` | none |
