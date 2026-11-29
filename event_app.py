@@ -26,7 +26,9 @@ agent_total = meter.create_counter("event_agent_runs_total", unit="{run}")
 agent_errors = meter.create_counter("event_agent_errors_total", unit="{error}")
 workflow_duration = meter.create_histogram("event_workflow_duration_ms", unit="ms")
 agent_duration = meter.create_histogram("event_agent_duration_ms", unit="ms")
-UI = Path(__file__).with_name("web").joinpath("index.html").read_text()
+WEB = Path(__file__).with_name("web")
+UI = WEB.joinpath("index.html").read_text()
+RUM = WEB / "rum.js"  # bundled from web/rum-source.js by the Dockerfile's browser stage
 
 @dataclass
 class EventRequest:
@@ -172,6 +174,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/health": self._send(200, {"status": "ok"})
         elif self.path in ("/", "/index.html"):
             self.send_response(200); self.send_header("Content-Type", "text/html"); self.end_headers(); self.wfile.write(UI.encode())
+        elif self.path == "/rum.js" and RUM.is_file():
+            self.send_response(200); self.send_header("Content-Type", "text/javascript"); self.end_headers(); self.wfile.write(RUM.read_bytes())
         else: self._send(404, {"error": "not found"})
     def do_POST(self):
         if self.path != "/events": self._send(404, {"error": "not found"}); return

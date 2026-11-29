@@ -61,7 +61,6 @@ Python event API
 Prerequisites: Docker with Compose. No cloud account or model API key is required because the reference agents are deterministic.
 
 ```bash
-cp .env.example .env
 docker compose up --build
 ```
 
@@ -142,7 +141,7 @@ Application logs are JSON and include timestamp, level, logger, message, service
 
 ### RUM
 
-`web/rum-source.js` captures page views, browser Fetch spans, LCP, INP, CLS, browser errors, and unhandled promise rejections. Local RUM sends to `http://localhost:4318/v1/traces`. Production should expose a same-origin authenticated route such as `/otel/v1/traces`; backend credentials must remain in the Collector secret store.
+`web/rum-source.js` captures page views, browser Fetch spans, LCP, INP, CLS, browser errors, and unhandled promise rejections. The Docker build bundles it into `web/rum.js` (`npm run build` in `web/`), and the API serves that bundle at `/rum.js`. Local RUM sends to `http://localhost:4318/v1/traces`. Production should expose a same-origin authenticated route such as `/otel/v1/traces`; backend credentials must remain in the Collector secret store.
 
 ## Configuration
 
@@ -157,7 +156,7 @@ Application logs are JSON and include timestamp, level, logger, message, service
 | `OTEL_TRACES_SAMPLER_ARG` | Trace ratio | `1.0` |
 | `EVENT_API_TOKEN` | Bearer token when set | unset locally |
 | `EVENT_STORE` | `sqlite` or `postgres` | `sqlite` |
-| `EVENT_DB_PATH` | SQLite path | `events.db` |
+| `EVENT_DB_PATH` | SQLite path | `events.db` (`/app/data/events.db` in the image) |
 | `DATABASE_URL` | PostgreSQL connection string | unset |
 | `QUEUE_MODE` | `local` or `durable` | `local` |
 
